@@ -7529,6 +7529,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  /// No description provided for @trafficTakeover.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic takeover'**
+  String get trafficTakeover;
+
+  /// No description provided for @trafficTakeoverVpnService.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN service'**
+  String get trafficTakeoverVpnService;
+
+  /// No description provided for @trafficTakeoverRootTun.
+  ///
+  /// In en, this message translates to:
+  /// **'Root TUN'**
+  String get trafficTakeoverRootTun;
+
+  /// No description provided for @rootTunDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Root TUN routes traffic in the kernel with root instead of Android\'s VPN: no VPN key icon, and other VPN apps keep working. Root is requested when it starts. Turn off Private DNS, which bypasses DNS hijacking.'**
+  String get rootTunDesc;
+
+  /// No description provided for @rootTunStrictRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict route'**
+  String get rootTunStrictRoute;
+
+  /// No description provided for @rootTunStrictRouteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks the address family that is not taken over, so IPv6 cannot leak past the proxy while IPv6 is off'**
+  String get rootTunStrictRouteDesc;
+
+  /// No description provided for @rootTunOverrideVpn.
+  ///
+  /// In en, this message translates to:
+  /// **'Take precedence over other VPNs'**
+  String get rootTunOverrideVpn;
+
+  /// No description provided for @rootTunOverrideVpnDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'On: apps go through FlClash first, which then reaches the other VPN. Off: another running VPN takes the traffic.'**
+  String get rootTunOverrideVpnDesc;
+
+  /// No description provided for @restoreRootTunNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore network'**
+  String get restoreRootTunNetwork;
+
+  /// No description provided for @restoreRootTunNetworkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes the routing rules Root TUN leaves behind when FlClash exits abnormally'**
+  String get restoreRootTunNetworkDesc;
+
+  /// No description provided for @restoreRootTunNetworkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Network restored'**
+  String get restoreRootTunNetworkDone;
+
+  /// No description provided for @restoreRootTunNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to restore the network. Check root access and stop FlClash first.'**
+  String get restoreRootTunNetworkFailed;
 }
 
 class _AppLocalizationsDelegate

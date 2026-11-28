@@ -419,6 +419,23 @@ void main() {
       expect(restored.systemProxy, false);
       expect(restored.ipv6, true);
     });
+
+    test('a stored config without a takeover keeps the VPN service', () {
+      final props = VpnProps.fromJson(const {'enable': true});
+      expect(props.takeover, TrafficTakeoverMode.vpnService);
+      expect(props.rootTun, const RootTunProps());
+    });
+
+    test('round-trip keeps the root TUN choice', () {
+      const props = VpnProps(
+        takeover: TrafficTakeoverMode.rootTun,
+        rootTun: RootTunProps(strictRoute: false, overrideAndroidVpn: false),
+      );
+      final restored = roundTrip(() => props.toJson(), VpnProps.fromJson);
+      expect(restored.takeover, TrafficTakeoverMode.rootTun);
+      expect(restored.rootTun.strictRoute, false);
+      expect(restored.rootTun.overrideAndroidVpn, false);
+    });
   });
 
   group('NetworkProps JSON round-trip', () {

@@ -281,6 +281,8 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
     routeAddress: await routeAddress,
     mtu: tun.mtu,
     congestionController: tun.congestionController,
+    takeover: vpnSetting.takeover,
+    rootTun: vpnSetting.rootTun,
   );
 }
 

@@ -187,6 +187,9 @@ enum TunStack { gvisor, system, mixed, mips }
 
 enum AccessControlMode { acceptSelected, rejectSelected }
 
+/// Spelled as Android's `TrafficTakeoverMode` reads it.
+enum TrafficTakeoverMode { vpnService, rootTun }
+
 enum AccessSortType { none, name, time }
 
 enum ProfileType { file, url, custom }

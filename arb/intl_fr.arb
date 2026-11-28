@@ -1235,5 +1235,17 @@
   "selectHttpRequestHint": "Sa requête, sa réponse et ses temps s’affichent ici",
   "httpConditionShows": "Requêtes affichées : {count}",
   "httpConditionValuesIn": "{field} dans la liste",
-  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes."
+  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.",
+  "trafficTakeover": "Prise en charge du trafic",
+  "trafficTakeoverVpnService": "Service VPN",
+  "trafficTakeoverRootTun": "Root TUN",
+  "rootTunDesc": "Root TUN prend en charge le trafic dans le noyau avec root au lieu du VPN d’Android : pas d’icône de clé VPN, et les autres applications VPN continuent de fonctionner. Root est demandé au démarrage. Désactivez le DNS privé, qui contourne le détournement DNS.",
+  "rootTunStrictRoute": "Routage strict",
+  "rootTunStrictRouteDesc": "Bloque la famille d’adresses non prise en charge, pour que l’IPv6 ne contourne pas le proxy quand l’IPv6 est désactivé",
+  "rootTunOverrideVpn": "Prioritaire sur les autres VPN",
+  "rootTunOverrideVpnDesc": "Activé : le trafic des applications passe d’abord par FlClash, puis par l’autre VPN. Désactivé : un autre VPN actif prend le trafic.",
+  "restoreRootTunNetwork": "Restaurer le réseau",
+  "restoreRootTunNetworkDesc": "Supprime les règles de routage laissées par Root TUN quand FlClash se ferme anormalement",
+  "restoreRootTunNetworkDone": "Réseau restauré",
+  "restoreRootTunNetworkFailed": "Impossible de restaurer le réseau. Vérifiez l’accès root et arrêtez d’abord FlClash."
 }

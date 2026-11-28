@@ -1235,5 +1235,17 @@
   "selectHttpRequestHint": "リクエスト、レスポンス、所要時間がここに表示されます",
   "httpConditionShows": "{count} 件のリクエストに絞り込みます",
   "httpConditionValuesIn": "現在のリクエストの{field}",
-  "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。"
+  "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。",
+  "trafficTakeover": "トラフィックの引き受け",
+  "trafficTakeoverVpnService": "VPN サービス",
+  "trafficTakeoverRootTun": "Root TUN",
+  "rootTunDesc": "Root TUN は Android の VPN を使わず、root 権限でカーネル内でトラフィックを処理します。VPN の鍵アイコンは表示されず、他の VPN アプリも動作し続けます。開始時に root 権限を要求します。DNS ハイジャックを回避してしまうため、プライベート DNS はオフにしてください。",
+  "rootTunStrictRoute": "厳格なルーティング",
+  "rootTunStrictRouteDesc": "引き受けないアドレスファミリーをブロックし、IPv6 がオフのときに IPv6 がプロキシを迂回しないようにします",
+  "rootTunOverrideVpn": "他の VPN より優先",
+  "rootTunOverrideVpnDesc": "オン：アプリの通信はまず FlClash を通り、その後ほかの VPN に入ります。オフ：ほかの VPN が動作中はその VPN が通信を引き受けます。",
+  "restoreRootTunNetwork": "ネットワークを復元",
+  "restoreRootTunNetworkDesc": "FlClash が異常終了したときに Root TUN が残したルーティングルールを削除します",
+  "restoreRootTunNetworkDone": "ネットワークを復元しました",
+  "restoreRootTunNetworkFailed": "ネットワークを復元できません。root 権限を確認し、先に FlClash を停止してください。"
 }

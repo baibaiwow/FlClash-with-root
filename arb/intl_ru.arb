@@ -1235,5 +1235,17 @@
   "selectHttpRequestHint": "Здесь появятся запрос, ответ и время",
   "httpConditionShows": "Останется запросов: {count}",
   "httpConditionValuesIn": "{field} в списке",
-  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и»."
+  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и».",
+  "trafficTakeover": "Перехват трафика",
+  "trafficTakeoverVpnService": "Служба VPN",
+  "trafficTakeoverRootTun": "Root TUN",
+  "rootTunDesc": "Root TUN перехватывает трафик в ядре с правами root вместо VPN Android: нет значка ключа VPN, а другие VPN-приложения продолжают работать. Права root запрашиваются при запуске. Отключите частный DNS: он обходит перехват DNS.",
+  "rootTunStrictRoute": "Строгая маршрутизация",
+  "rootTunStrictRouteDesc": "Блокирует неперехваченное семейство адресов, чтобы при выключенном IPv6 трафик IPv6 не шёл мимо прокси",
+  "rootTunOverrideVpn": "Приоритет над другими VPN",
+  "rootTunOverrideVpnDesc": "Вкл.: трафик приложений сначала идёт через FlClash, а затем в другой VPN. Выкл.: работающий другой VPN забирает трафик себе.",
+  "restoreRootTunNetwork": "Восстановить сеть",
+  "restoreRootTunNetworkDesc": "Удаляет правила маршрутизации, оставленные Root TUN после аварийного завершения FlClash",
+  "restoreRootTunNetworkDone": "Сеть восстановлена",
+  "restoreRootTunNetworkFailed": "Не удалось восстановить сеть. Проверьте права root и сначала остановите FlClash."
 }

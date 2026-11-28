@@ -98,8 +98,9 @@ database once instead of watching them. Content is applied explicitly by whateve
 
 ## Restart
 
-`VpnService.handleStart` builds the tunnel once from `VpnOptions` and never reads them again.
-`ServiceController.start` uses `enable` to choose between `VpnService` and `ProxyService`.
+The takeover (`VpnServiceTakeover` or `RootTunTakeover`) builds the tunnel once from `VpnOptions` and never reads
+them again. `ServiceController.start` uses `enable` and `takeover` to choose between `ProxyService`, `VpnService` and
+`RootTunService`.
 
 `vpnOptionsProvider` derives the options the service would start with now. `runningVpnOptionsProvider` records what
 the last listener start handed it. The route list is subtracted in an isolate by `vpnRouteAddressProvider`, which
@@ -116,10 +117,13 @@ asks for nothing. The tap runs `SetupAction.restartVpn`: a stop, then a start, a
 |------------------------|---------------------------------------------------------------|----------------------------------------|
 | `enable`               | `VpnProps.enable`, off in safe mode                           | always                                 |
 | `stack`                | `Tun.stack`                                                   | with the VPN                           |
-| `ipv6`, `dnsHijacking` | `VpnProps`                                                    | with the VPN                           |
-| `allowBypass`          | `VpnProps`                                                    | with the VPN                           |
+| `takeover`             | `VpnProps.takeover`                                           | with the VPN                           |
+| `ipv6`                 | `VpnProps`                                                    | with the VPN                           |
+| `dnsHijacking`         | `VpnProps`                                                    | with the VPN service takeover          |
+| `allowBypass`          | `VpnProps`                                                    | with the VPN service takeover          |
+| `rootTun`              | `VpnProps.rootTun`                                            | with the root TUN takeover             |
 | `accessControlProps`   | `VpnProps.accessControlProps`                                 | `enable`, `mode` and that mode's list  |
-| `systemProxy`          | `VpnProps.systemProxy`, off under local auth or safe mode     | with the VPN                           |
+| `systemProxy`          | `VpnProps.systemProxy`, off under local auth or safe mode     | with the VPN service takeover          |
 | `port`                 | `PatchClashConfig.mixedPort`                                  | with `systemProxy`                     |
 | `bypassDomain`         | `NetworkProps.bypassDomain`                                   | with `systemProxy`                     |
 | `routeAddress`         | `Tun.routeAddress` and `bypassPrivateRoute`                   | with the VPN                           |
@@ -133,7 +137,7 @@ To add a VPN option:
 
 1. Add it to Dart and Kotlin `VpnOptions` and to `vpnOptionsProvider`.
 2. If the service reads it only under a condition, put that condition in `VpnOptions.effective`, which mirrors
-   `ServiceController.start` and `VpnService.handleStart`.
+   `ServiceController.start` and the takeover that reads it.
 
 The notifier stays off while nothing runs, during on-demand suspension, in safe mode, and on desktop, where
 `VpnManager` is not mounted. When Flutter reattaches to a service that is already running, it records the current

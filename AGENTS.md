@@ -25,6 +25,8 @@ Read these only when the task touches their area:
   `.agents/skills/`, and worktree hygiene.
 - [.agents/flutter-upgrade.md](.agents/flutter-upgrade.md): SDK-pinned workarounds to recheck before changing the
   Flutter version.
+- [.agents/android-root-mode.md](.agents/android-root-mode.md): the Android root TUN takeover's design and the device
+  checks it still owes.
 
 ## Highest Priority Rules
 

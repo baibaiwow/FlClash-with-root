@@ -1,6 +1,6 @@
 # Android Root 模式设计方案
 
-状态：方案评审中，尚未实现。评审通过后，落地内容会并入 `architecture.md`，本文删除。
+状态：P1–P4 已实现，机制说明见 `architecture.md` 的 Android Traffic Takeover 一节；P5 真机验证和 P6 性能测试尚未进行。两项都完成后删除本文。
 
 ## 1. 目标与范围
 
@@ -97,7 +97,7 @@
 
 ### 3.4 Flutter 侧
 
-- `VpnProps` 新增 `takeover` 字段，取值为 `vpnService`（默认）或 `rootTun`，预留 `rootAutoRedirect`、`rootTproxy`；另增 Root 子选项：`strictRoute`（默认开）、`overrideAndroidVpn`（默认开）。这些字段经 `vpnOptionsProvider` 传给 Android，走 `setting-changes.md` 里的 **Restart** 路径：修改后由 `VpnManager` 提示用户重启，不会自动断网。
+- `VpnProps` 新增 `takeover` 字段，取值为 `vpnService`（默认）或 `rootTun`（auto-redirect、TPROXY 实现时再加枚举值，助手协议的 `mode` 已预留）；另增 Root 子选项：`strictRoute`（默认开）、`overrideAndroidVpn`（默认开）。这些字段经 `vpnOptionsProvider` 传给 Android，走 `setting-changes.md` 里的 **Restart** 路径：修改后由 `VpnManager` 提示用户重启，不会自动断网。
 - VPN 设置页：
   - 新增"接管方式"选择行，选择 Root 时实时检测 root 并给出提示；
   - Root 模式下隐藏无效项（"允许绕过"、VPN 系统代理）；
@@ -197,6 +197,25 @@
 | P6   | 性能测试：Root TUN 与 VpnService 对比吞吐、延迟、CPU，再决定是否做 auto-redirect             | 需要真机                                                           |
 
 当前容器能验证 P1 和 P4。P2 和 P3 需要 Android SDK，可以尝试安装；P5 和 P6 必须在真机上完成。
+
+### 实现中定下的细节
+
+- 白名单模式下列表为空时，只包含 App 自己的包；而 App 的 uid 本来就被排除，所以结果是不接管任何流量，与 VpnService 模式一致。
+- 非空路由列表里缺少某个地址族时，该地址族不接管，与 VpnService 模式"列出的地址族才路由"一致。
+- Root 模式下 `effective` 会忽略 VpnService 专用的选项（系统代理、绕过域名、允许绕过、DNS 劫持开关），修改这些选项不会提示重启。
+- 助手用 NDK clang 以 cgo 方式链接：32 位的 `android/arm` 不支持内部链接。
+
+### P5 真机验证清单
+
+- [ ] Magisk、KernelSU、APatch 下都能拿到 fd，Core 能正常读写（第 6 节风险 1）
+- [ ] `ip rule` 和 `ip route show table 2088` 符合预期，停止后清理干净
+- [ ] IPv4 和 IPv6 开关、严格路由开关：IPv6 关闭时不泄漏
+- [ ] DNS：fake-ip 正常；私人 DNS 开启时的表现
+- [ ] 白名单和黑名单分流、工作资料（多用户）
+- [ ] Wi-Fi 与移动数据来回切换、飞行模式
+- [ ] 分别强杀 App、助手（`kill -9`）以及两者同时被杀后，网络能恢复；"恢复网络"按钮可用
+- [ ] 与其他 VPN 共存，`overrideAndroidVpn` 开和关两种情况
+- [ ] 按进程匹配的规则在 Root 模式下能拿到 uid 和包名
 
 ## 9. 性能评估方法（P6）
 

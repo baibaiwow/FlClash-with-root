@@ -107,6 +107,7 @@ void main() {
           ),
         ),
         options.copyWith(enable: false),
+        options.copyWith(takeover: TrafficTakeoverMode.rootTun),
       ];
 
       for (final changed in changes) {
@@ -151,6 +152,50 @@ void main() {
             .effective,
         open.effective,
       );
+    });
+
+    test('a root TUN run reads none of the VpnService options', () {
+      final rootTun = options.copyWith(takeover: TrafficTakeoverMode.rootTun);
+
+      expect(
+        rootTun
+            .copyWith(
+              port: 7891,
+              systemProxy: false,
+              bypassDomain: const [],
+              allowBypass: false,
+              dnsHijacking: true,
+            )
+            .effective,
+        rootTun.effective,
+      );
+    });
+
+    test('the root TUN options matter only to a root TUN run', () {
+      const strict = RootTunProps(strictRoute: false);
+      final rootTun = options.copyWith(takeover: TrafficTakeoverMode.rootTun);
+
+      expect(
+        rootTun.copyWith(rootTun: strict).effective,
+        isNot(rootTun.effective),
+      );
+      expect(options.copyWith(rootTun: strict).effective, options.effective);
+    });
+
+    test('hands Android the takeover in its own spelling', () {
+      final json =
+          jsonDecode(
+                jsonEncode(
+                  options.copyWith(takeover: TrafficTakeoverMode.rootTun),
+                ),
+              )
+              as Map<String, Object?>;
+
+      expect(json['takeover'], 'rootTun');
+      expect(json['rootTun'], {
+        'strictRoute': true,
+        'overrideAndroidVpn': true,
+      });
     });
 
     test('a proxy-only run reads none of the tunnel options', () {

@@ -382,10 +382,23 @@ abstract class VpnProps with _$VpnProps {
     @Default(true) bool allowBypass,
     @Default(false) bool dnsHijacking,
     @Default(defaultAccessControlProps) AccessControlProps accessControlProps,
+    @Default(TrafficTakeoverMode.vpnService) TrafficTakeoverMode takeover,
+    @Default(RootTunProps()) RootTunProps rootTun,
   }) = _VpnProps;
 
   factory VpnProps.fromJson(Map<String, Object?>? json) =>
       json == null ? defaultVpnProps : _$VpnPropsFromJson(json);
+}
+
+@freezed
+abstract class RootTunProps with _$RootTunProps {
+  const factory RootTunProps({
+    @Default(true) bool strictRoute,
+    @Default(true) bool overrideAndroidVpn,
+  }) = _RootTunProps;
+
+  factory RootTunProps.fromJson(Map<String, Object?> json) =>
+      _$RootTunPropsFromJson(json);
 }
 
 @freezed

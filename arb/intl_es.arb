@@ -1235,5 +1235,17 @@
   "selectHttpRequestHint": "Aquí aparecerán su solicitud, su respuesta y sus tiempos",
   "httpConditionShows": "Solicitudes mostradas: {count}",
   "httpConditionValuesIn": "{field} en la lista",
-  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas."
+  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.",
+  "trafficTakeover": "Captura de tráfico",
+  "trafficTakeoverVpnService": "Servicio VPN",
+  "trafficTakeoverRootTun": "Root TUN",
+  "rootTunDesc": "Root TUN captura el tráfico en el kernel con root en lugar de la VPN de Android: sin icono de llave de VPN, y las demás apps de VPN siguen funcionando. Se solicita root al iniciar. Desactiva el DNS privado, que evita el secuestro de DNS.",
+  "rootTunStrictRoute": "Enrutamiento estricto",
+  "rootTunStrictRouteDesc": "Bloquea la familia de direcciones no capturada, para que IPv6 no evite el proxy cuando IPv6 está desactivado",
+  "rootTunOverrideVpn": "Prioridad sobre otras VPN",
+  "rootTunOverrideVpnDesc": "Activado: el tráfico de las apps pasa primero por FlClash y luego por la otra VPN. Desactivado: otra VPN en ejecución toma el tráfico.",
+  "restoreRootTunNetwork": "Restaurar red",
+  "restoreRootTunNetworkDesc": "Elimina las reglas de enrutamiento que Root TUN deja cuando FlClash se cierra de forma anómala",
+  "restoreRootTunNetworkDone": "Red restaurada",
+  "restoreRootTunNetworkFailed": "No se pudo restaurar la red. Comprueba el acceso root y detén FlClash primero."
 }

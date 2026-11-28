@@ -311,12 +311,12 @@ Android deliberately keeps Flutter requests optimistic and the native layer auth
   flight, the latest intent, and `ServiceController.runtime`. A service that is up under a stop intent reads `STOPPING`, a
   start still waiting on a permission reads `STOPPED`, and `STARTED` needs both a running intent and a runtime. The tile
   and `getRunTime` both read this one value, so they cannot disagree with the service.
-- `ServiceController` owns exactly one `ManagedServiceBinding`, selects `VpnService` or `ProxyService` from `VpnOptions`,
-  binds with a five-second connection timeout, and invokes `ManagedService.start()`/`stop()` off the main thread. The
-  binding and `runtime` (which service runs, and since when) are set and cleared together, by a stop, a failed start, or
-  a lost connection and by nothing else. Flutter's `shutdown` only clears the Core event listener: Android keeps an
-  established `VpnService` alive through its own connection, so a binding dropped on exit left a tunnel that was
-  reported as running but that neither a stop nor a revoke could reach.
+- `ServiceController` owns exactly one `ManagedServiceBinding`, selects `ProxyService`, `VpnService` or `RootTunService`
+  from `VpnOptions`, binds with a five-second connection timeout, and invokes `ManagedService.start()`/`stop()` off the
+  main thread. The binding and `runtime` (which service runs, and since when) are set and cleared together, by a stop, a
+  failed start, or a lost connection and by nothing else. Flutter's `shutdown` only clears the Core event listener:
+  Android keeps an established `VpnService` alive through its own connection, so a binding dropped on exit left a tunnel
+  that was reported as running but that neither a stop nor a revoke could reach.
 - The Core listens exactly while `runtime` is set: a successful start ends in `Core.startListener()` and every path
   that clears `runtime` calls `Core.stopListener()`. Both return at once when the Core is already there, which is the
   usual case, since `startTun`/`stopTun` and Flutter's own `startListener`/`stopListener` got there first. They matter
@@ -362,6 +362,46 @@ Quick Settings, notification, revoke, and Always-on VPN paths converge on the sa
 - `ServiceBroadcastReceiver` uses `goAsync()` and an atomic one-shot completion. Normal completion or a nine-second
   watchdog calls `PendingResult.finish()` exactly once; the watchdog releases Android's broadcast lease and does not
   cancel or redefine the underlying lifecycle intent.
+
+### Android Traffic Takeover
+
+How traffic reaches the in-process Core's TUN is a strategy, `TrafficTakeover` in
+`android/service/.../takeover/`, chosen by `VpnOptions.takeover` and nothing else. A takeover hands back a
+`TakeoverSession`: the descriptor, the TUN address and DNS hijack it was built with, and the `protect` and
+`resolveUid` callbacks the Core calls. `TakeoverRunner` is the only caller of `Core.startTun`/`stopTun`, so the
+Core, `ServiceState` and Flutter never learn which takeover runs. `ServiceRuntime.kind` (`RunKind`: proxy, VPN,
+root TUN) is what a settled run is compared with, so switching the takeover restarts the run like any other change of
+the service it needs.
+
+- `VpnServiceTakeover` is the `VpnService.Builder` path, unchanged: Android owns the routes, `protect` and
+  `getConnectionOwnerUid` come from the VPN, and Always-on VPN and revoke reach only this kind.
+- `RootTunTakeover` runs `core/cmd/roottun`, shipped per ABI as `libflclash_roottun.so` (the `buildXRootTun` task in
+  `android/core`), through `su`. The helper dials the app's abstract socket, both ends check the peer uid (root one way,
+  the app's uid the other), and the app sends JSON lines (`start`, `uid`, `stop`; the shapes are `core/roottun/protocol.go`
+  and `rootTunStartParams`). On `start` the helper builds the device with sing-tun's own auto-route, which sets the
+  addresses, the routes in table 2088 and the rules from priority 8800, then passes the descriptor back over
+  `SCM_RIGHTS`. It never reads a packet. Its uid lookups read `/proc/net` as root, because a non-VPN app may not call
+  `getConnectionOwnerUid`.
+- The helper always excludes the app's uid, which is the only loop protection: `protect` is a no-op, since the app has
+  no `CAP_NET_ADMIN` to mark its sockets. Access control becomes sing-tun's include or exclude packages, resolved by the
+  helper from `packages.list` for every Android user; an empty accept list includes the app alone, which the uid rule
+  then drops, so it takes nothing, as the VPN path does. A family missing from a non-empty route list is not taken over.
+  DNS is always `any:53`, because the system resolver keeps asking the network's own servers.
+- `strictRoute` adds sing-tun's unreachable rule for a family that is not taken over, so IPv6 cannot leave beside the
+  proxy while IPv6 is off. `overrideAndroidVpn` is sing-tun's own switch: on, FlClash's rules sit ahead of another VPN's
+  and the Core's excluded traffic then enters that VPN; off, a running VPN takes the traffic first. sing-tun's
+  interface monitor rebuilds the rules when another VPN comes or goes.
+- The helper's lifetime is the connection. A dead app closes it and the helper removes its rules, routes and device; a
+  dead helper ends the session, and `RootTunService` stops the TUN, runs `roottun cleanup` (rules 8800-8810, table
+  2088, the `flclash` link) and sends the permission-protected `ROOT_TUN_LOST`, which `ServiceState` settles like a
+  revoke, only for a root run. sing-tun clears the same rule range before it sets its own, and the network page's
+  restore row runs the cleanup by hand while no root run exists.
+- The table and rule range keep clear of sing-tun's 2022/9000 defaults, which root mihomo and sing-box modules use.
+  sing-tun keeps the descriptor of a device it opened private, so `deviceFd` reads `NativeTun.tunFd` by reflection and
+  `TestNativeTunKeepsItsDescriptorField` fails when a sing-tun bump renames it.
+- A new takeover (auto-redirect, TPROXY) is a new `start` mode in the helper and a new `TrafficTakeover`; the helper
+  refuses a mode it does not know. Open device questions, such as SELinux letting the app use a descriptor from the su
+  domain, are listed in `android-root-mode.md`.
 
 ## Core Protocol And Event Delivery
 

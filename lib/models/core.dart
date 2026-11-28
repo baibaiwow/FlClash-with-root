@@ -377,6 +377,8 @@ abstract class VpnOptions with _$VpnOptions {
     @Default([]) List<String> routeAddress,
     @Default(0) int mtu,
     @Default('') String congestionController,
+    @Default(TrafficTakeoverMode.vpnService) TrafficTakeoverMode takeover,
+    @Default(RootTunProps()) RootTunProps rootTun,
   }) = _VpnOptions;
 
   factory VpnOptions.fromJson(Map<String, Object?> json) =>
@@ -384,7 +386,8 @@ abstract class VpnOptions with _$VpnOptions {
 }
 
 extension VpnOptionsExt on VpnOptions {
-  /// Only what `ServiceController.start` and `VpnService.handleStart` read.
+  /// Only what `ServiceController.start` and the chosen takeover read; the
+  /// VpnService-only fields stay out of a root TUN run, which never uses them.
   VpnOptions get effective {
     if (!enable) {
       return const VpnOptions(
@@ -401,9 +404,15 @@ extension VpnOptionsExt on VpnOptions {
     }
     final accessControl = accessControlProps;
     final accepts = accessControl.mode == AccessControlMode.acceptSelected;
+    final isRootTun = takeover == TrafficTakeoverMode.rootTun;
+    final declaresProxy = systemProxy && !isRootTun;
     return copyWith(
-      port: systemProxy ? port : 0,
-      bypassDomain: systemProxy ? bypassDomain : const [],
+      port: declaresProxy ? port : 0,
+      systemProxy: declaresProxy,
+      bypassDomain: declaresProxy ? bypassDomain : const [],
+      allowBypass: allowBypass && !isRootTun,
+      dnsHijacking: dnsHijacking && !isRootTun,
+      rootTun: isRootTun ? rootTun : const RootTunProps(),
       accessControlProps: accessControl.enable
           ? AccessControlProps(
               enable: true,

@@ -249,6 +249,11 @@ class App extends AppIconSource {
     return await methodChannel.invokeMethod<bool>('hasRootAccess') ?? false;
   }
 
+  Future<bool> restoreRootTunNetwork() async {
+    return await methodChannel.invokeMethod<bool>('restoreRootTunNetwork') ??
+        false;
+  }
+
   Future<bool> removeCaCertificateWithRoot(List<int> der) async {
     final removed = await methodChannel.invokeMethod<bool>(
       'removeCaCertificateWithRoot',

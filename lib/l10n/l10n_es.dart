@@ -4335,4 +4335,45 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
+
+  @override
+  String get trafficTakeover => 'Captura de tráfico';
+
+  @override
+  String get trafficTakeoverVpnService => 'Servicio VPN';
+
+  @override
+  String get trafficTakeoverRootTun => 'Root TUN';
+
+  @override
+  String get rootTunDesc =>
+      'Root TUN captura el tráfico en el kernel con root en lugar de la VPN de Android: sin icono de llave de VPN, y las demás apps de VPN siguen funcionando. Se solicita root al iniciar. Desactiva el DNS privado, que evita el secuestro de DNS.';
+
+  @override
+  String get rootTunStrictRoute => 'Enrutamiento estricto';
+
+  @override
+  String get rootTunStrictRouteDesc =>
+      'Bloquea la familia de direcciones no capturada, para que IPv6 no evite el proxy cuando IPv6 está desactivado';
+
+  @override
+  String get rootTunOverrideVpn => 'Prioridad sobre otras VPN';
+
+  @override
+  String get rootTunOverrideVpnDesc =>
+      'Activado: el tráfico de las apps pasa primero por FlClash y luego por la otra VPN. Desactivado: otra VPN en ejecución toma el tráfico.';
+
+  @override
+  String get restoreRootTunNetwork => 'Restaurar red';
+
+  @override
+  String get restoreRootTunNetworkDesc =>
+      'Elimina las reglas de enrutamiento que Root TUN deja cuando FlClash se cierra de forma anómala';
+
+  @override
+  String get restoreRootTunNetworkDone => 'Red restaurada';
+
+  @override
+  String get restoreRootTunNetworkFailed =>
+      'No se pudo restaurar la red. Comprueba el acceso root y detén FlClash primero.';
 }
