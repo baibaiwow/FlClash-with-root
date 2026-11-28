@@ -158,6 +158,30 @@ void main() {
     });
   });
 
+  testWidgets('the takeover picker swaps the VPN section for Root TUN', (
+    tester,
+  ) async {
+    await pumpItem(tester, const VpnSections());
+    final l = currentAppLocalizations;
+
+    expect(find.text(l.trafficTakeover), findsOneWidget);
+    expect(find.text(l.allowBypass), findsOneWidget);
+    expect(find.text(l.rootTunStrictRoute), findsNothing);
+
+    await tester.tap(find.text(l.trafficTakeover));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.trafficTakeoverRootTun).last);
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(vpnSettingProvider).takeover,
+      TrafficTakeoverMode.rootTun,
+    );
+    expect(find.text(l.rootTunStrictRoute), findsOneWidget);
+    expect(find.text(l.restoreRootTunNetwork), findsOneWidget);
+    expect(find.text(l.allowBypass), findsNothing);
+  });
+
   testWidgets('the Windows-only bypass entry says so and deletes like any', (
     tester,
   ) async {
