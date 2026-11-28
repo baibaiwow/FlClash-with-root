@@ -4161,4 +4161,45 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get trafficTakeover => '트래픽 인계';
+
+  @override
+  String get trafficTakeoverVpnService => 'VPN 서비스';
+
+  @override
+  String get trafficTakeoverRootTun => 'Root TUN';
+
+  @override
+  String get rootTunDesc =>
+      'Root TUN은 Android VPN 대신 루트 권한으로 커널에서 트래픽을 처리합니다. VPN 키 아이콘이 표시되지 않으며 다른 VPN 앱도 계속 작동합니다. 시작할 때 루트 권한을 요청합니다. DNS 하이재킹을 우회하므로 비공개 DNS를 끄세요.';
+
+  @override
+  String get rootTunStrictRoute => '엄격한 라우팅';
+
+  @override
+  String get rootTunStrictRouteDesc =>
+      '인계하지 않는 주소 체계를 차단하여 IPv6가 꺼져 있을 때 IPv6가 프록시를 우회하지 않게 합니다';
+
+  @override
+  String get rootTunOverrideVpn => '다른 VPN보다 우선';
+
+  @override
+  String get rootTunOverrideVpnDesc =>
+      '켜짐: 앱 트래픽이 먼저 FlClash를 거친 뒤 다른 VPN으로 갑니다. 꺼짐: 다른 VPN이 실행 중이면 그 VPN이 트래픽을 처리합니다.';
+
+  @override
+  String get restoreRootTunNetwork => '네트워크 복원';
+
+  @override
+  String get restoreRootTunNetworkDesc =>
+      'FlClash가 비정상 종료될 때 Root TUN이 남긴 라우팅 규칙을 제거합니다';
+
+  @override
+  String get restoreRootTunNetworkDone => '네트워크가 복원되었습니다';
+
+  @override
+  String get restoreRootTunNetworkFailed =>
+      '네트워크를 복원할 수 없습니다. 루트 권한을 확인하고 먼저 FlClash를 중지하세요.';
 }

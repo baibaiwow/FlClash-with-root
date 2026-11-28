@@ -4036,4 +4036,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get trafficTakeover => '流量接管';
+
+  @override
+  String get trafficTakeoverVpnService => 'VPN 服务';
+
+  @override
+  String get trafficTakeoverRootTun => 'Root TUN';
+
+  @override
+  String get rootTunDesc =>
+      'Root TUN 使用 root 在内核中接管流量，不经过 Android VPN：不显示钥匙图标，也不影响其他 VPN 应用。启动时会申请 root 授权。请关闭系统的私人 DNS，它会绕过 DNS 劫持。';
+
+  @override
+  String get rootTunStrictRoute => '严格路由';
+
+  @override
+  String get rootTunStrictRouteDesc => '阻断未接管的地址族，关闭 IPv6 时 IPv6 流量不会绕过代理';
+
+  @override
+  String get rootTunOverrideVpn => '优先于其他 VPN';
+
+  @override
+  String get rootTunOverrideVpnDesc =>
+      '开启：应用流量先经过 FlClash，再进入其他 VPN。关闭：其他 VPN 运行时由它接管流量。';
+
+  @override
+  String get restoreRootTunNetwork => '恢复网络';
+
+  @override
+  String get restoreRootTunNetworkDesc => '清除 FlClash 异常退出后 Root TUN 残留的路由规则';
+
+  @override
+  String get restoreRootTunNetworkDone => '网络已恢复';
+
+  @override
+  String get restoreRootTunNetworkFailed => '无法恢复网络，请检查 root 授权并先停止 FlClash';
 }

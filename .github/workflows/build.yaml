@@ -203,11 +203,11 @@ jobs:
             echo 'No Go tests found in core/; the test step would pass vacuously.' >&2
             exit 1
           fi
-          test -z "$(gofmt -l ./*.go ./cmd ./mobile ./platform ./timezone ./tun)" || {
-            gofmt -l ./*.go ./cmd ./mobile ./platform ./timezone ./tun >&2
+          test -z "$(gofmt -l ./*.go ./cmd ./mobile ./platform ./roottun ./timezone ./tun)" || {
+            gofmt -l ./*.go ./cmd ./mobile ./platform ./roottun ./timezone ./tun >&2
             exit 1
           }
-          go test -count=1 .
+          go test -count=1 . ./roottun
           go vet . ./cmd/...
           GOOS=linux go vet ./platform
 
@@ -218,7 +218,7 @@ jobs:
         run: |
           tags="$(sed -n 's/^tags: *//p' ../build_config.yaml)"
           test -n "$tags" || { echo 'Could not read tags from build_config.yaml' >&2; exit 1; }
-          GOOS=android GOARCH=arm64 go vet "-tags=$tags" . ./mobile ./tun ./platform
+          GOOS=android GOARCH=arm64 go vet "-tags=$tags" . ./mobile ./tun ./platform ./roottun ./cmd/roottun
 
   android:
     name: Android unit tests

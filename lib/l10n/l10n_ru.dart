@@ -4285,4 +4285,45 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
+
+  @override
+  String get trafficTakeover => 'Перехват трафика';
+
+  @override
+  String get trafficTakeoverVpnService => 'Служба VPN';
+
+  @override
+  String get trafficTakeoverRootTun => 'Root TUN';
+
+  @override
+  String get rootTunDesc =>
+      'Root TUN перехватывает трафик в ядре с правами root вместо VPN Android: нет значка ключа VPN, а другие VPN-приложения продолжают работать. Права root запрашиваются при запуске. Отключите частный DNS: он обходит перехват DNS.';
+
+  @override
+  String get rootTunStrictRoute => 'Строгая маршрутизация';
+
+  @override
+  String get rootTunStrictRouteDesc =>
+      'Блокирует неперехваченное семейство адресов, чтобы при выключенном IPv6 трафик IPv6 не шёл мимо прокси';
+
+  @override
+  String get rootTunOverrideVpn => 'Приоритет над другими VPN';
+
+  @override
+  String get rootTunOverrideVpnDesc =>
+      'Вкл.: трафик приложений сначала идёт через FlClash, а затем в другой VPN. Выкл.: работающий другой VPN забирает трафик себе.';
+
+  @override
+  String get restoreRootTunNetwork => 'Восстановить сеть';
+
+  @override
+  String get restoreRootTunNetworkDesc =>
+      'Удаляет правила маршрутизации, оставленные Root TUN после аварийного завершения FlClash';
+
+  @override
+  String get restoreRootTunNetworkDone => 'Сеть восстановлена';
+
+  @override
+  String get restoreRootTunNetworkFailed =>
+      'Не удалось восстановить сеть. Проверьте права root и сначала остановите FlClash.';
 }

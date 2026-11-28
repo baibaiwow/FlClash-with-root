@@ -5,8 +5,10 @@ import 'package:fl_clash/common/mitm_network.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/mitm.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -72,6 +74,85 @@ class VPNItem extends ConsumerWidget {
       title: (l) => 'VPN',
       select: (state) => state.enable,
       update: (state, value) => state.copyWith(enable: value),
+    );
+  }
+}
+
+class TrafficTakeoverItem extends ConsumerWidget {
+  const TrafficTakeoverItem({super.key});
+
+  @override
+  Widget build(BuildContext context, ref) {
+    return ConfigOptionsItem<TrafficTakeoverMode>(
+      title: (l) => l.trafficTakeover,
+      options: TrafficTakeoverMode.values,
+      textBuilder: (mode) => mode.label,
+      selector: vpnSettingProvider.select((state) => state.takeover),
+      onChanged: _vpnWriter((state, value) => state.copyWith(takeover: value)),
+    );
+  }
+}
+
+class RootTunStrictRouteItem extends ConsumerWidget {
+  const RootTunStrictRouteItem({super.key});
+
+  @override
+  Widget build(BuildContext context, ref) {
+    return ConfigToggleItem(
+      title: (l) => l.rootTunStrictRoute,
+      subtitle: (l) => l.rootTunStrictRouteDesc,
+      selector: vpnSettingProvider.select((state) => state.rootTun.strictRoute),
+      onChanged: _vpnWriter(
+        (state, value) => state.copyWith.rootTun(strictRoute: value),
+      ),
+    );
+  }
+}
+
+class RootTunOverrideVpnItem extends ConsumerWidget {
+  const RootTunOverrideVpnItem({super.key});
+
+  @override
+  Widget build(BuildContext context, ref) {
+    return ConfigToggleItem(
+      title: (l) => l.rootTunOverrideVpn,
+      subtitle: (l) => l.rootTunOverrideVpnDesc,
+      selector: vpnSettingProvider.select(
+        (state) => state.rootTun.overrideAndroidVpn,
+      ),
+      onChanged: _vpnWriter(
+        (state, value) => state.copyWith.rootTun(overrideAndroidVpn: value),
+      ),
+    );
+  }
+}
+
+class RestoreRootTunNetworkItem extends StatelessWidget {
+  const RestoreRootTunNetworkItem({super.key});
+
+  Future<void> _restore() async {
+    final appLocalizations = currentAppLocalizations;
+    final restored = await globalState.safeRun(app!.restoreRootTunNetwork);
+    if (restored == true) {
+      dialogs.showBanner(
+        appLocalizations.restoreRootTunNetworkDone,
+        level: BannerLevel.success,
+      );
+    } else if (restored == false) {
+      dialogs.showBanner(
+        appLocalizations.restoreRootTunNetworkFailed,
+        level: BannerLevel.error,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    return ListItem(
+      title: Text(appLocalizations.restoreRootTunNetwork),
+      subtitle: Text(appLocalizations.restoreRootTunNetworkDesc),
+      onTap: _restore,
     );
   }
 }
@@ -512,24 +593,41 @@ class VpnSections extends ConsumerWidget {
     final authenticationEnable = ref.watch(
       networkSettingProvider.select((state) => state.authentication.enable),
     );
+    final isRootTun = ref.watch(
+      vpnSettingProvider.select(
+        (state) => state.takeover == TrafficTakeoverMode.rootTun,
+      ),
+    );
     return Column(
       children: [
-        generateSection(items: const [VPNItem()]),
-        generateSection(
-          title: 'VPN',
-          items: const [
-            VpnSystemProxyItem(),
-            BypassDomainItem(),
-            AllowBypassItem(),
-            Ipv6Item(),
-            DNSHijackingItem(),
-          ],
-          footer: [
-            if (authenticationEnable)
-              appLocalizations.authenticationSystemProxyDesc,
-            appLocalizations.bypassDomainDesc,
-          ].join('\n'),
-        ),
+        generateSection(items: const [VPNItem(), TrafficTakeoverItem()]),
+        if (isRootTun)
+          generateSection(
+            title: appLocalizations.trafficTakeoverRootTun,
+            items: const [
+              Ipv6Item(),
+              RootTunStrictRouteItem(),
+              RootTunOverrideVpnItem(),
+              RestoreRootTunNetworkItem(),
+            ],
+            footer: appLocalizations.rootTunDesc,
+          )
+        else
+          generateSection(
+            title: 'VPN',
+            items: const [
+              VpnSystemProxyItem(),
+              BypassDomainItem(),
+              AllowBypassItem(),
+              Ipv6Item(),
+              DNSHijackingItem(),
+            ],
+            footer: [
+              if (authenticationEnable)
+                appLocalizations.authenticationSystemProxyDesc,
+              appLocalizations.bypassDomainDesc,
+            ].join('\n'),
+          ),
       ],
     );
   }

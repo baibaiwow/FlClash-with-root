@@ -3,7 +3,9 @@ package com.follow.clash
 import com.follow.clash.common.RunIntentArbiter
 import com.follow.clash.models.SharedState
 import com.follow.clash.service.models.NotificationParams
+import com.follow.clash.service.models.RunKind
 import com.follow.clash.service.models.VpnOptions
+import com.follow.clash.service.models.runKind
 import com.google.gson.Gson
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -119,7 +121,14 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
     }
 
     suspend fun handleVpnRevokeAction() {
-        if (host.runtime?.vpn != true) {
+        if (host.runtime?.kind != RunKind.VPN) {
+            return
+        }
+        handleStopAction()
+    }
+
+    suspend fun handleRootTunLostAction() {
+        if (host.runtime?.kind != RunKind.ROOT_TUN) {
             return
         }
         handleStopAction()
@@ -145,7 +154,7 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
 
     // No new request for a settled run: one refused at a prompt would take the service down.
     private fun isStartedAs(options: VpnOptions?): Boolean =
-        runState.value == RunState.STARTED && host.runtime?.vpn == options?.enable
+        runState.value == RunState.STARTED && options != null && host.runtime?.kind == options.runKind
 
     // The intent is claimed before the Core is set up, so a second action that lands meanwhile
     // toggles this start off instead of racing a second setup against it.
@@ -256,7 +265,7 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
         return transitionLock.withLock {
             when {
                 !isCurrent(request) -> StartFailure.SERVICE
-                host.runtime?.vpn == options.enable -> null
+                host.runtime?.kind == options.runKind -> null
                 else -> transitioning(RunState.STARTING) {
                     StartFailure.SERVICE.takeUnless {
                         host.startService(withLocalNetworkFallback(options)) && isCurrent(request)
@@ -334,8 +343,9 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
     }
 
     private suspend fun prepareVpn(options: VpnOptions): Boolean {
+        val needsPermission = options.runKind == RunKind.VPN
         val app = host.app()
-            ?: return !options.enable || host.isVpnPermissionGranted()
+            ?: return !needsPermission || host.isVpnPermissionGranted()
         return suspendCancellableCoroutine { continuation ->
             val callback: (Boolean) -> Unit = { granted ->
                 pendingVpnPreparation = null
@@ -351,7 +361,7 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
                 pendingVpnPreparation = null
                 app.cancelVpnPreparation(callback)
             }
-            app.prepareVpn(options.enable, callback)
+            app.prepareVpn(needsPermission, callback)
         }
     }
 

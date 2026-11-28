@@ -36,6 +36,7 @@ import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.follow.clash.R
+import com.follow.clash.ServiceController
 import com.follow.clash.SystemCaStore
 import com.follow.clash.common.Components
 import com.follow.clash.common.GlobalState
@@ -46,6 +47,8 @@ import com.follow.clash.common.registerReceiverCompat
 import com.follow.clash.common.shortcutId
 import com.follow.clash.getPackageIconPath
 import com.follow.clash.packages.PackageResolver
+import com.follow.clash.service.RootTunNetwork
+import com.follow.clash.service.models.RunKind
 import com.follow.clash.showToast
 import com.google.gson.Gson
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -281,6 +284,11 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
             "hasRootAccess" -> reply(result) {
                 SystemCaStore.hasRootAccess(GlobalState.application)
+            }
+
+            "restoreRootTunNetwork" -> reply(result) {
+                check(ServiceController.runtime?.kind != RunKind.ROOT_TUN) { "Root TUN is running" }
+                RootTunNetwork.restore(GlobalState.application)
             }
 
             "removeCaCertificateWithRoot" -> reply(result) {

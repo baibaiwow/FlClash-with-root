@@ -1,10 +1,13 @@
 package com.follow.clash
 
 import com.follow.clash.common.AccessControlMode
+import com.follow.clash.common.TrafficTakeoverMode
 import com.follow.clash.models.SharedState
 import com.follow.clash.service.models.AccessControlProps
 import com.follow.clash.service.models.NotificationParams
+import com.follow.clash.service.models.RunKind
 import com.follow.clash.service.models.VpnOptions
+import com.follow.clash.service.models.runKind
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +21,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private fun vpnOptions(enable: Boolean = true, stack: String = "gvisor") = VpnOptions(
+private fun vpnOptions(
+    enable: Boolean = true,
+    stack: String = "gvisor",
+    takeover: TrafficTakeoverMode? = null,
+) = VpnOptions(
     enable = enable,
     port = 7890,
     ipv6 = false,
@@ -34,10 +41,15 @@ private fun vpnOptions(enable: Boolean = true, stack: String = "gvisor") = VpnOp
     bypassDomain = emptyList(),
     stack = stack,
     routeAddress = emptyList(),
+    takeover = takeover,
 )
 
-private fun configuredState(enable: Boolean = true, stack: String = "gvisor") = SharedState(
-    vpnOptions = vpnOptions(enable, stack),
+private fun configuredState(
+    enable: Boolean = true,
+    stack: String = "gvisor",
+    takeover: TrafficTakeoverMode? = null,
+) = SharedState(
+    vpnOptions = vpnOptions(enable, stack, takeover),
     setupParams = JsonParser.parseString(
         """{"selected-map":{},"options":{"test-url":"https://example.com"}}""",
     ).asJsonObject,
@@ -74,6 +86,10 @@ private class FakeApp(
     }
 
     override fun prepareVpn(enable: Boolean, callback: (Boolean) -> Unit) {
+        if (!enable) {
+            callback(true)
+            return
+        }
         beforeVpnPrepared?.invoke()
         if (holdVpnPreparation) {
             heldCallback = callback
@@ -96,7 +112,7 @@ private class FakeHost(override val scope: CoroutineScope) : ServiceStateHost {
     var startSucceeds = true
     var vpnPermissionGranted = true
     var localNetworkPermissionGranted = true
-    var runsAsVpn: Boolean? = null
+    var runsAs: RunKind? = null
     var tile: TileGateway? = null
     var app: AppGateway? = null
     var duringSetup: (suspend () -> Unit)? = null
@@ -165,7 +181,7 @@ private class FakeHost(override val scope: CoroutineScope) : ServiceStateHost {
         if (!startSucceeds) {
             return false
         }
-        runtime = ServiceRuntime(vpn = runsAsVpn ?: options.enable, startedAtMillis = STARTED_AT)
+        runtime = ServiceRuntime(kind = runsAs ?: options.runKind, startedAtMillis = STARTED_AT)
         return true
     }
 
@@ -776,6 +792,70 @@ class ServiceStateMachineTest {
     }
 
     @Test
+    fun `a root tun start never asks for the vpn permission`() = runTest {
+        val host = FakeHost(backgroundScope)
+        host.app = FakeApp(vpnGranted = false)
+        val machine = ServiceStateMachine(host)
+        machine.syncSharedState(configuredState(takeover = TrafficTakeoverMode.ROOT_TUN))
+
+        assertTrue(machine.requestStart().await())
+        assertEquals(RunKind.ROOT_TUN, host.runtime?.kind)
+    }
+
+    @Test
+    fun `a root tun start without an app skips the vpn permission`() = runTest {
+        val host = FakeHost(backgroundScope)
+        host.vpnPermissionGranted = false
+        val machine = ServiceStateMachine(host)
+        machine.syncSharedState(configuredState(takeover = TrafficTakeoverMode.ROOT_TUN))
+
+        assertTrue(machine.requestStart().await())
+        assertFalse(host.toasts.contains(VPN_PERMISSION_MESSAGE))
+    }
+
+    @Test
+    fun `a lost root helper stops the root tun run`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = ServiceStateMachine(host)
+        machine.syncSharedState(configuredState(takeover = TrafficTakeoverMode.ROOT_TUN))
+        machine.requestStart().await()
+
+        machine.handleVpnRevokeAction()
+        assertEquals(0, host.stopCalls)
+
+        machine.handleRootTunLostAction()
+        assertEquals(1, host.stopCalls)
+        assertEquals(RunState.STOPPED, machine.runState.value)
+        assertEquals(1, host.stoppedNotifications)
+    }
+
+    @Test
+    fun `a lost root helper is ignored while a vpn service runs`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = ServiceStateMachine(host)
+        machine.syncSharedState(configuredState())
+        machine.requestStart().await()
+
+        machine.handleRootTunLostAction()
+
+        assertEquals(0, host.stopCalls)
+    }
+
+    @Test
+    fun `switching the takeover restarts a settled vpn run`() = runTest {
+        val host = FakeHost(backgroundScope)
+        val machine = ServiceStateMachine(host)
+        machine.syncSharedState(configuredState())
+        machine.requestStart().await()
+
+        machine.syncSharedState(configuredState(takeover = TrafficTakeoverMode.ROOT_TUN))
+        assertTrue(machine.requestStart().await())
+
+        assertEquals(2, host.startCalls)
+        assertEquals(RunKind.ROOT_TUN, host.runtime?.kind)
+    }
+
+    @Test
     fun `syncSharedState pushes the notification straight through`() = runTest {
         val host = FakeHost(backgroundScope)
         val machine = ServiceStateMachine(host)
@@ -852,7 +932,7 @@ class ServiceStateMachineTest {
     @Test
     fun `a start rebinds when the running service is not the one the options ask for`() = runTest {
         val host = FakeHost(backgroundScope)
-        host.runsAsVpn = false
+        host.runsAs = RunKind.PROXY
         val machine = ServiceStateMachine(host)
         machine.syncSharedState(configuredState())
         host.beforeStartService = {

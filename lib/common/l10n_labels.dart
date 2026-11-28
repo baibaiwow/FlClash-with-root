@@ -20,6 +20,17 @@ extension PageLabelL10n on PageLabel {
   }
 }
 
+extension TrafficTakeoverModeL10n on TrafficTakeoverMode {
+  String get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      TrafficTakeoverMode.vpnService =>
+        appLocalizations.trafficTakeoverVpnService,
+      TrafficTakeoverMode.rootTun => appLocalizations.trafficTakeoverRootTun,
+    };
+  }
+}
+
 extension UpdateChannelL10n on UpdateChannel {
   String get label {
     final appLocalizations = currentAppLocalizations;

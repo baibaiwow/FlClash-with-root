@@ -4288,4 +4288,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Conditions on one field match any of them, on different fields all.';
+
+  @override
+  String get trafficTakeover => 'Traffic takeover';
+
+  @override
+  String get trafficTakeoverVpnService => 'VPN service';
+
+  @override
+  String get trafficTakeoverRootTun => 'Root TUN';
+
+  @override
+  String get rootTunDesc =>
+      'Root TUN routes traffic in the kernel with root instead of Android\'s VPN: no VPN key icon, and other VPN apps keep working. Root is requested when it starts. Turn off Private DNS, which bypasses DNS hijacking.';
+
+  @override
+  String get rootTunStrictRoute => 'Strict route';
+
+  @override
+  String get rootTunStrictRouteDesc =>
+      'Blocks the address family that is not taken over, so IPv6 cannot leak past the proxy while IPv6 is off';
+
+  @override
+  String get rootTunOverrideVpn => 'Take precedence over other VPNs';
+
+  @override
+  String get rootTunOverrideVpnDesc =>
+      'On: apps go through FlClash first, which then reaches the other VPN. Off: another running VPN takes the traffic.';
+
+  @override
+  String get restoreRootTunNetwork => 'Restore network';
+
+  @override
+  String get restoreRootTunNetworkDesc =>
+      'Removes the routing rules Root TUN leaves behind when FlClash exits abnormally';
+
+  @override
+  String get restoreRootTunNetworkDone => 'Network restored';
+
+  @override
+  String get restoreRootTunNetworkFailed =>
+      'Unable to restore the network. Check root access and stop FlClash first.';
 }

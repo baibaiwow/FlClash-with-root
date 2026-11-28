@@ -1,6 +1,7 @@
 package com.follow.clash.service.models
 
 import com.follow.clash.common.AccessControlMode
+import com.follow.clash.common.TrafficTakeoverMode
 import com.google.gson.Gson
 import java.net.Inet4Address
 import java.net.Inet6Address
@@ -26,7 +27,31 @@ data class VpnOptions(
     val routeAddress: List<String>,
     val mtu: Int = 0,
     val congestionController: String? = null,
+    val takeover: TrafficTakeoverMode? = null,
+    val rootTun: RootTunProps? = null,
 )
+
+data class RootTunProps(
+    val strictRoute: Boolean = true,
+    val overrideAndroidVpn: Boolean = true,
+)
+
+enum class RunKind {
+    PROXY,
+    VPN,
+    ROOT_TUN,
+}
+
+// Gson nulls an omitted field whatever its default, so state stored without the key reads as a VPN run.
+val VpnOptions.runKind: RunKind
+    get() = when {
+        !enable -> RunKind.PROXY
+        takeover == TrafficTakeoverMode.ROOT_TUN -> RunKind.ROOT_TUN
+        else -> RunKind.VPN
+    }
+
+val VpnOptions.rootTunProps: RootTunProps
+    get() = rootTun ?: RootTunProps()
 
 private const val DEFAULT_TUN_MTU = 9000
 

@@ -1235,5 +1235,17 @@
   "selectHttpRequestHint": "这里会显示它的请求、响应和耗时",
   "httpConditionShows": "将筛出 {count} 个请求",
   "httpConditionValuesIn": "当前请求里的{field}",
-  "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。"
+  "httpConditionTip": "同一字段的条件满足其一即可，不同字段的都要满足。",
+  "trafficTakeover": "流量接管",
+  "trafficTakeoverVpnService": "VPN 服务",
+  "trafficTakeoverRootTun": "Root TUN",
+  "rootTunDesc": "Root TUN 使用 root 在内核中接管流量，不经过 Android VPN：不显示钥匙图标，也不影响其他 VPN 应用。启动时会申请 root 授权。请关闭系统的私人 DNS，它会绕过 DNS 劫持。",
+  "rootTunStrictRoute": "严格路由",
+  "rootTunStrictRouteDesc": "阻断未接管的地址族，关闭 IPv6 时 IPv6 流量不会绕过代理",
+  "rootTunOverrideVpn": "优先于其他 VPN",
+  "rootTunOverrideVpnDesc": "开启：应用流量先经过 FlClash，再进入其他 VPN。关闭：其他 VPN 运行时由它接管流量。",
+  "restoreRootTunNetwork": "恢复网络",
+  "restoreRootTunNetworkDesc": "清除 FlClash 异常退出后 Root TUN 残留的路由规则",
+  "restoreRootTunNetworkDone": "网络已恢复",
+  "restoreRootTunNetworkFailed": "无法恢复网络，请检查 root 授权并先停止 FlClash"
 }

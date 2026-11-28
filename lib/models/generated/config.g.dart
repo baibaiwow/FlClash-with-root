@@ -237,6 +237,12 @@ _VpnProps _$VpnPropsFromJson(Map<String, dynamic> json) => _VpnProps(
       : AccessControlProps.fromJson(
           json['accessControlProps'] as Map<String, dynamic>,
         ),
+  takeover:
+      $enumDecodeNullable(_$TrafficTakeoverModeEnumMap, json['takeover']) ??
+      TrafficTakeoverMode.vpnService,
+  rootTun: json['rootTun'] == null
+      ? const RootTunProps()
+      : RootTunProps.fromJson(json['rootTun'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$VpnPropsToJson(_VpnProps instance) => <String, dynamic>{
@@ -246,7 +252,26 @@ Map<String, dynamic> _$VpnPropsToJson(_VpnProps instance) => <String, dynamic>{
   'allowBypass': instance.allowBypass,
   'dnsHijacking': instance.dnsHijacking,
   'accessControlProps': instance.accessControlProps,
+  'takeover': _$TrafficTakeoverModeEnumMap[instance.takeover]!,
+  'rootTun': instance.rootTun,
 };
+
+const _$TrafficTakeoverModeEnumMap = {
+  TrafficTakeoverMode.vpnService: 'vpnService',
+  TrafficTakeoverMode.rootTun: 'rootTun',
+};
+
+_RootTunProps _$RootTunPropsFromJson(Map<String, dynamic> json) =>
+    _RootTunProps(
+      strictRoute: json['strictRoute'] as bool? ?? true,
+      overrideAndroidVpn: json['overrideAndroidVpn'] as bool? ?? true,
+    );
+
+Map<String, dynamic> _$RootTunPropsToJson(_RootTunProps instance) =>
+    <String, dynamic>{
+      'strictRoute': instance.strictRoute,
+      'overrideAndroidVpn': instance.overrideAndroidVpn,
+    };
 
 _AuthenticationProps _$AuthenticationPropsFromJson(Map<String, dynamic> json) =>
     _AuthenticationProps(
