@@ -40,8 +40,17 @@ class EnumsTest {
     @Test
     fun `broadcast action names back the intent action suffixes`() {
         assertEquals(
-            listOf("VPN_START_REQUESTED", "VPN_REVOKED"),
+            listOf("VPN_START_REQUESTED", "VPN_REVOKED", "ROOT_TUN_LOST"),
             BroadcastAction.entries.map { it.name },
+        )
+    }
+
+    @Test
+    fun `traffic takeover mode uses the Dart spelling`() {
+        assertEquals("\"vpnService\"", gson.toJson(TrafficTakeoverMode.VPN_SERVICE))
+        assertEquals(
+            TrafficTakeoverMode.ROOT_TUN,
+            gson.fromJson("\"rootTun\"", TrafficTakeoverMode::class.java),
         )
     }
 }

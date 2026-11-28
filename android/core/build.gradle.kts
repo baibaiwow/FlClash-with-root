@@ -188,6 +188,93 @@ abstract class GomobileBind : DefaultTask() {
     }
 }
 
+abstract class BuildRootTun : DefaultTask() {
+    @get:Inject
+    abstract val execOperations: ExecOperations
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:Internal
+    abstract val moduleDirectory: DirectoryProperty
+
+    @get:Internal
+    abstract val goExecutable: Property<String>
+
+    @get:Input
+    abstract val goVersion: Property<String>
+
+    @get:Input
+    abstract val targets: ListProperty<String>
+
+    @get:Input
+    abstract val androidApi: Property<Int>
+
+    @get:Internal
+    abstract val ndkDirectory: DirectoryProperty
+
+    @get:Input
+    abstract val ndkVersion: Property<String>
+
+    @get:Input
+    abstract val executableName: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    private data class AndroidTarget(val goArch: String, val abi: String, val clangTriple: String)
+
+    private val androidTargets =
+        mapOf(
+            "android/arm" to AndroidTarget("arm", "armeabi-v7a", "armv7a-linux-androideabi"),
+            "android/arm64" to AndroidTarget("arm64", "arm64-v8a", "aarch64-linux-android"),
+            "android/amd64" to AndroidTarget("amd64", "x86_64", "x86_64-linux-android"),
+        )
+
+    // The NDK ships one x86_64 toolchain per host OS, which Apple silicon runs through Rosetta.
+    private fun ndkHostTag(): String {
+        val os = System.getProperty("os.name")
+        return when {
+            os.startsWith("Windows") -> "windows-x86_64"
+            os.startsWith("Mac") -> "darwin-x86_64"
+            else -> "linux-x86_64"
+        }
+    }
+
+    @TaskAction
+    fun build() {
+        val output = outputDirectory.get().asFile
+        output.deleteRecursively()
+        val isWindows = System.getProperty("os.name").startsWith("Windows")
+        val clangBin = ndkDirectory.get().asFile.resolve("toolchains/llvm/prebuilt/${ndkHostTag()}/bin")
+        targets.get().forEach { name ->
+            val target = androidTargets[name] ?: throw GradleException("No root TUN helper for $name")
+            val clang = clangBin.resolve("${target.clangTriple}${androidApi.get()}-clang" + if (isWindows) ".cmd" else "")
+            if (!clang.exists()) throw GradleException("The NDK has no $clang to link the root TUN helper")
+            val executable = output.resolve("${target.abi}/${executableName.get()}")
+            execOperations.exec {
+                workingDir(moduleDirectory)
+                environment("GOOS", "android")
+                environment("GOARCH", target.goArch)
+                environment("GOARM", "7")
+                environment("CGO_ENABLED", "1")
+                environment("CC", clang.path)
+                commandLine(
+                    goExecutable.get(),
+                    "build",
+                    "-trimpath",
+                    "-buildvcs=false",
+                    "-ldflags=-s -w -buildid=",
+                    "-o",
+                    executable.path,
+                    "./cmd/roottun",
+                )
+            }
+        }
+    }
+}
+
 abstract class UnpackJniLibs : DefaultTask() {
     @get:Inject
     abstract val archiveOperations: ArchiveOperations
@@ -259,6 +346,9 @@ val bindCore =
         classesJar.set(layout.buildDirectory.file("gomobile/classes.jar"))
     }
 
+// Shipped as a lib*.so so the installer extracts it executable into nativeLibraryDir (the app keeps legacy packaging).
+val rootTunExecutableName = "libflclash_roottun.so"
+
 // A library cannot bundle a local AAR into its own, so the gomobile AAR reaches AGP as a classes jar and generated jniLibs.
 androidComponents {
     onVariants { variant ->
@@ -268,6 +358,24 @@ androidComponents {
                 libraryName.set(coreLibraryName)
             }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(unpack, UnpackJniLibs::outputDirectory)
+        val rootTun =
+            tasks.register<BuildRootTun>("build${variant.name.replaceFirstChar { it.uppercase() }}RootTun") {
+                sources.from(
+                    fileTree(goModule) {
+                        include("go.mod", "go.sum", "roottun/**", "cmd/roottun/**", "platform/**")
+                        exclude("**/*_test.go")
+                    },
+                )
+                moduleDirectory.set(goModule)
+                goExecutable.set(goExecutablePath)
+                goVersion.set(bindCore.flatMap { it.goVersion })
+                targets.set(gomobileTargets)
+                androidApi.set(libs.versions.minSdk.get().toInt())
+                ndkDirectory.set(androidComponents.sdkComponents.ndkDirectory)
+                ndkVersion.set(libs.versions.ndkVersion)
+                executableName.set(rootTunExecutableName)
+            }
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(rootTun, BuildRootTun::outputDirectory)
     }
 }
 
